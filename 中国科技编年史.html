@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>华夏数理天工·中国古代科技动态时间线</title>
+    <!-- 使用Font Awesome 6 (免费CDN) 用于图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans', system-ui, -apple-system, 'Microsoft YaHei', sans-serif;
+            background: #fef7e8;
+            background-image: linear-gradient(145deg, #fff8ed 0%, #fdf4e0 100%);
+            color: #2d2418;
+            scroll-behavior: smooth;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        /* 头部 */
+        .hero {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            border-bottom: 2px solid #d9c8b2;
+            padding-bottom: 1.5rem;
+        }
+        .hero h1 {
+            font-size: 2.4rem;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #9b6e3e, #5a3e1f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+        .hero p {
+            font-size: 1.05rem;
+            color: #5e4b32;
+            margin-top: 0.5rem;
+        }
+        .sub {
+            font-style: italic;
+            font-size: 0.9rem;
+            color: #8b6f48;
+        }
+
+        /* 控制栏 (分类 + 年代跳转) */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            background: #fff7ef;
+            padding: 1rem 1.5rem;
+            border-radius: 48px;
+            box-shadow: 0 6px 14px rgba(100, 70, 40, 0.08);
+            margin-bottom: 2.5rem;
+            border: 1px solid #eadbc8;
+        }
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            align-items: center;
+        }
+        .filter-btn {
+            background: #ede3d4;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #4f3a24;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .filter-btn i {
+            font-size: 0.9rem;
+        }
+        .filter-btn.active {
+            background: #b87c4f;
+            color: white;
+            box-shadow: 0 2px 8px rgba(184,124,79,0.3);
+        }
+        .filter-btn:hover:not(.active) {
+            background: #dac8b2;
+            transform: translateY(-1px);
+        }
+        .jump-area {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            background: #f5ede2;
+            padding: 0.3rem 1rem;
+            border-radius: 60px;
+        }
+        .jump-area label {
+            font-weight: 500;
+            color: #5c3f22;
+        }
+        #yearInput {
+            width: 120px;
+            padding: 0.5rem 0.7rem;
+            border-radius: 32px;
+            border: 1px solid #cfbea8;
+            background: white;
+            font-family: monospace;
+            font-weight: bold;
+            text-align: center;
+        }
+        .jump-btn {
+            background: #8b6946;
+            border: none;
+            color: white;
+            padding: 0.45rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .jump-btn:hover {
+            background: #6a4e30;
+            transform: scale(0.96);
+        }
+        .note-year {
+            font-size: 0.75rem;
+            color: #8a6f50;
+            margin-left: 8px;
+        }
+
+        /* 时间线容器 */
+        .timeline {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+        }
+        /* 卡片样式 */
+        .card {
+            background: #ffffffdb;
+            backdrop-filter: blur(2px);
+            border-radius: 28px;
+            box-shadow: 0 12px 24px -12px rgba(0,0,0,0.1);
+            transition: all 0.25s;
+            border-left: 8px solid #c29a6b;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 1.8rem;
+            gap: 1rem;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 28px -12px rgba(89, 57, 28, 0.2);
+            background: white;
+            border-left-color: #dc9e64;
+        }
+        .card-info {
+            flex: 3;
+            min-width: 180px;
+        }
+        .card-title {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #3c2a1b;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .card-title span {
+            font-size: 0.9rem;
+            background: #f0e2d0;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-weight: normal;
+            color: #8b5a2e;
+        }
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #7b623e;
+        }
+        .card-meta i {
+            width: 1.2rem;
+            color: #bc8a5a;
+        }
+        .category-badge {
+            background: #e7d9cb;
+            padding: 0.2rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            display: inline-block;
+            color: #694d2e;
+        }
+        .detail-btn {
+            background: none;
+            border: 1.5px solid #d9b992;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #8b5a32;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fcf5ea;
+        }
+        .detail-btn:hover {
+            background: #d9b992;
+            color: white;
+            border-color: #b77c46;
+        }
+        @media (max-width: 680px) {
+            .card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .detail-btn {
+                align-self: flex-end;
+            }
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .jump-area {
+                justify-content: center;
+            }
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* 模态框 (弹窗) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(30, 20, 12, 0.75);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #fffaf2;
+            width: 90%;
+            max-width: 650px;
+            max-height: 80vh;
+            border-radius: 2rem;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.3);
+            overflow-y: auto;
+            padding: 1.6rem 2rem;
+            position: relative;
+            border-top: 8px solid #b27d4e;
+            animation: fadeUp 0.2s ease;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .modal-content h3 {
+            font-size: 1.8rem;
+            color: #3e2b1a;
+            margin-bottom: 0.2rem;
+        }
+        .modal-sub {
+            border-left: 4px solid #ca9a6a;
+            padding-left: 1rem;
+            margin: 0.8rem 0 1rem;
+            color: #7c5d3b;
+        }
+        .modal-section {
+            margin: 1rem 0;
+        }
+        .modal-section h4 {
+            font-size: 1.1rem;
+            color: #a5713f;
+            margin-bottom: 0.3rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #9b734b;
+            transition: 0.1s;
+        }
+        .close-modal:hover {
+            color: #5c3a1c;
+        }
+        .empty-message {
+            text-align: center;
+            padding: 3rem;
+            background: #f1e8dd;
+            border-radius: 2rem;
+            color: #8a6845;
+        }
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #b49775;
+            border-top: 1px solid #ebddce;
+            padding-top: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1><i class="fas fa-chinese-arch"></i> 华夏数理天工 · 科技长河</h1>
+        <p>从上古筹策到明清巨著 | 数学 · 天文 · 物理 交互式时间线</p>
+        <div class="sub">点击卡片查看技术原理·史料价值 | 按类别溯源 | 年代跳转</div>
+    </div>
+
+    <div class="controls">
+        <div class="filter-group">
+            <button class="filter-btn active" data-cat="all"><i class="fas fa-globe"></i> 全部</button>
+            <button class="filter-btn" data-cat="数学"><i class="fas fa-calculator"></i> 数学</button>
+            <button class="filter-btn" data-cat="天文"><i class="fas fa-meteor"></i> 天文</button>
+            <button class="filter-btn" data-cat="物理"><i class="fas fa-microscope"></i> 物理</button>
+        </div>
+        <div class="jump-area">
+            <label><i class="fas fa-clock"></i> 年代跳转</label>
+            <input type="text" id="yearInput" placeholder="例如: 1280 或 -100" value="1280">
+            <button class="jump-btn" id="jumpBtn"><i class="fas fa-location-arrow"></i> 跳转</button>
+            <span class="note-year">(公元前用负数，如-1300)</span>
+        </div>
+    </div>
+
+    <div id="timelineContainer" class="timeline">
+        <!-- 动态渲染时间线卡片 -->
+    </div>
+    <footer>史料依据《史记》《汉书》《九章算术注》《授时历》等典籍整理 · 动态时间线呈现中国古代科技智慧</footer>
+</div>
+
+<!-- 模态框结构 -->
+<div id="principleModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h3 id="modalTitle"></h3>
+        <div id="modalSub" class="modal-sub"></div>
+        <div class="modal-section">
+            <h4><i class="fas fa-microchip"></i> 技术原理</h4>
+            <p id="modalPrinciple"></p>
+        </div>
+        <div class="modal-section">
+            <h4><i class="fas fa-history"></i> 历史价值</h4>
+            <p id="modalValue"></p>
+        </div>
+        <div class="modal-section">
+            <h4><i class="fas fa-scroll"></i> 核心史料</h4>
+            <p id="modalSource"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- 科技数据集 (上古→明清 涵盖数学/天文/物理) ----------
+    const achievements = [
+        { id: 1, name: "算筹记数体系", era: "约公元前1300年 (商周)", yearValue: -1300, person: "殷商先民", category: "数学",
+          principle: "使用竹、木制小棍纵横排列表示数字，个位纵式，十位横式，百位纵式，遵循十进制位值原则。可进行加减乘除开方运算，是古代世界最先进的计算工具之一。",
+          value: "算筹是中国古代数学大厦的基石，为《九章算术》等著作提供计算支撑，沿用两千年，并催生了珠算。",
+          source: "《汉书·律历志》:‘其算法用竹，径一分，长六寸’；《孙子算经》记载筹算规则。" },
+        { id: 2, name: "《周髀算经》勾股定理", era: "约公元前100年 (西汉)", yearValue: -100, person: "佚名 (累积成果)", category: "数学",
+          principle: "记载了‘勾三股四弦五’及一般勾股定理（弦=√(勾²+股²)），并运用相似直角三角形测量日高，提出盖天说模型。",
+          value: "世界最早系统阐述勾股定理的文献之一，奠定了古代几何测量与天文计算的基础。",
+          source: "《周髀算经》卷上：‘故折矩以为勾广三，股修四，径隅五。’" },
+        { id: 3, name: "张衡·浑天仪", era: "公元117年 (东汉)", yearValue: 117, person: "张衡", category: "天文",
+          principle: "利用水力驱动漏壶转轮，带动浑象匀速旋转，展示星体东升西落。包含赤道、黄道、地平圈等结构。",
+          value: "世界上第一台水力驱动天球模型，开创了仪器模拟天象的先河，影响后世浑仪制造。",
+          source: "《晋书·天文志》记载张衡‘作浑天仪，以漏水转之于密室中’。" },
+        { id: 4, name: "《九章算术》", era: "公元50年 (东汉)", yearValue: 50, person: "张苍、耿寿昌等", category: "数学",
+          principle: "汇总九类数学问题：方田(面积)、粟米(比例)、衰分(配分)、少广(开方)、商功(体积)、均输(赋税)、盈不足(盈亏)、方程(线性方程组)、勾股。",
+          value: "中国古代数学体系形成的标志，领先世界千年之久的数学经典，刘徽注本影响东亚数学。",
+          source: "《九章算术》刘徽序：‘周公制礼而有九数，九数之流，则九章是矣。’" },
+        { id: 5, name: "张衡·候风地动仪", era: "公元132年 (东汉)", yearValue: 132, person: "张衡", category: "物理",
+          principle: "利用惯性摆原理（都柱），地震时摆锤触发机关，对应方向的龙口吐丸，以指示震中方位。",
+          value: "世界上第一台验震器，比欧洲早1700多年，证实古代对地震波传播的朴素认知。",
+          source: "《后汉书·张衡传》记载：‘中有都柱，傍行八道，施关发机。’" },
+        { id: 6, name: "刘徽·割圆术", era: "公元263年 (魏晋)", yearValue: 263, person: "刘徽", category: "数学",
+          principle: "从圆内接正六边形开始，逐次倍增边数，以极限思想逼近圆面积，求得π≈3.1416。",
+          value: "首创用极限思想计算圆周率，为祖冲之进一步精确计算提供数学基础，中国古典数学巅峰成就之一。",
+          source: "《九章算术注》:‘割之弥细，所失弥少，割之又割，以至于不可割，则与圆合体而无所失矣。’" },
+        { id: 7, name: "祖冲之·圆周率 & 大明历", era: "公元480年 (南北朝)", yearValue: 480, person: "祖冲之", category: "数学",
+          principle: "利用割圆术精确计算圆周率在3.1415926~3.1415927之间，并得出约率22/7，密率355/113；测定岁差，编制《大明历》",
+          value: "圆周率精度领先世界约千年；大明历将回归年长度精确到365.2428日，推动历法革新。",
+          source: "《隋书·律历志》记录：‘祖冲之更开密法，所著之数，古之九数，圆周盈数三丈一尺四寸一分五厘九毫二秒七忽。’" },
+        { id: 8, name: "僧一行·大衍历与子午线测量", era: "公元724年 (唐代)", yearValue: 724, person: "一行 (张遂)", category: "天文",
+          principle: "在全国13个点测量北极高度和夏至影长，首次实测地球子午线一度弧长，推算地球大小；编制《大衍历》纠正节气误差。",
+          value: "世界上第一次大规模子午线实测，比西方早90年；《大衍历》结构严谨，影响唐后历法。",
+          source: "《新唐书·天文志》:‘大率三百五十一里八十步，而极差一度。’" },
+        { id: 9, name: "沈括·磁偏角与《梦溪笔谈》", era: "公元1088年 (北宋)", yearValue: 1088, person: "沈括", category: "物理",
+          principle: "通过实验发现指南针‘常微偏东，不全南也’，即地球磁偏角；记载共振、凹面镜成像等物理现象。",
+          value: "世界最早明确记载磁偏角，比欧洲哥伦布早400余年；《梦溪笔谈》被誉为“中国科学史上的坐标”。",
+          source: "《梦溪笔谈》卷二十四：‘方家以磁石磨针锋，则能指南，然常微偏东，不全南也。’" },
+        { id: 10, name: "苏颂·水运仪象台", era: "公元1092年 (北宋)", yearValue: 1092, person: "苏颂", category: "天文",
+          principle: "水力驱动枢轮，集浑仪、浑象、报时机构于一体，运用擒纵器原理控制匀速运动，是现代钟表关键机构的雏形。",
+          value: "世界最早的天文钟，代表中世纪机械制造巅峰，其擒纵机构比欧洲早三个世纪。",
+          source: "苏颂《新仪象法要》详载图纸、部件及工作原理。" },
+        { id: 11, name: "郭守敬·授时历与简仪", era: "公元1280年 (元代)", yearValue: 1280, person: "郭守敬", category: "天文",
+          principle: "简仪简化浑仪结构，消除环圈遮挡，增加赤道经纬仪和地平经纬仪；测定回归年长度365.2425日，与公理仅差26秒。",
+          value: "《授时历》沿用360余年，简仪领先西方300年；高表测影，精确度空前。",
+          source: "《元史·历志》:‘郭守敬创简仪、仰仪，测影凌日，推验术数，精密无比。’" },
+        { id: 12, name: "朱载堉·十二平均律", era: "公元1584年 (明万历)", yearValue: 1584, person: "朱载堉", category: "数学",
+          principle: "通过81档算盘开平方、开立方，精确计算出十二平均律频率比 (公比=2^(1/12))，解决旋宫转调理论难题。",
+          value: "彻底解决了音乐学中‘黄钟不能还原’的千古难题，近代音乐理论基石，比西方早半个世纪。",
+          source: "《律历融通》《律学新说》:‘创立新法，置一尺为实，以密率乘之，开平方除。’" },
+        { id: 13, name: "宋应星·《天工开物》", era: "公元1637年 (明崇祯)", yearValue: 1637, person: "宋应星", category: "物理",
+          principle: "系统总结农业、手工业技术，包括机械、冶金、纺织、陶瓷等，记录活塞风箱、水利筒车、提花机等物理机械结构。",
+          value: "世界第一部关于农业和手工业生产的综合性科技著作，被誉为“中国17世纪的工艺百科全书”。",
+          source: "《天工开物》序：‘卷分前后，乃‘贵五谷而贱金玉’之义，彰明物理。’" }
+    ];
+
+    // 辅助排序（按年份）
+    achievements.sort((a,b) => a.yearValue - b.yearValue);
+
+    let currentCategory = "all";
+
+    // 渲染函数
+    function renderTimeline() {
+        const container = document.getElementById('timelineContainer');
+        const filtered = currentCategory === "all" ? achievements : achievements.filter(item => item.category === currentCategory);
+        if(filtered.length === 0) {
+            container.innerHTML = `<div class="empty-message"><i class="fas fa-search-minus"></i> 暂无该分类的科技成就，请切换其他分类~</div>`;
+            return;
+        }
+        let html = '';
+        filtered.forEach(item => {
+            // 处理年代显示样式 公元前特殊标识
+            let eraDisplay = item.era;
+            let yearIcon = (item.yearValue < 0) ? "fas fa-hourglass-start" : "fas fa-calendar-alt";
+            html += `
+                <div class="card" data-id="${item.id}" data-year="${item.yearValue}" data-category="${item.category}">
+                    <div class="card-info">
+                        <div class="card-title">
+                            ${item.name}
+                            <span class="category-badge">${item.category}</span>
+                        </div>
+                        <div class="card-meta">
+                            <span><i class="fas fa-user"></i> ${item.person}</span>
+                            <span><i class="${yearIcon}"></i> ${eraDisplay}</span>
+                        </div>
+                        <div style="margin-top: 6px; font-size:0.75rem; color:#b48c5c;"><i class="fas fa-leaf"></i> 点击查看技术原理与史料</div>
+                    </div>
+                    <button class="detail-btn" data-id="${item.id}"><i class="fas fa-info-circle"></i> 原理讲解</button>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+
+        // 绑定卡片详情按钮事件 (模态框)
+        document.querySelectorAll('.detail-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(btn.getAttribute('data-id'));
+                const entry = achievements.find(a => a.id === id);
+                if(entry) openModal(entry);
+            });
+        });
+        // 点击整张卡片也可打开详情 (提升体验)
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                if(e.target.classList.contains('detail-btn')) return;
+                const id = parseInt(card.getAttribute('data-id'));
+                const entry = achievements.find(a => a.id === id);
+                if(entry) openModal(entry);
+            });
+        });
+    }
+
+    // 模态框展示
+    function openModal(entry) {
+        const modal = document.getElementById('principleModal');
+        document.getElementById('modalTitle').innerText = `${entry.name} (${entry.era})`;
+        document.getElementById('modalSub').innerHTML = `<i class="fas fa-user-graduate"></i> ${entry.person} · 分类：${entry.category}`;
+        document.getElementById('modalPrinciple').innerText = entry.principle;
+        document.getElementById('modalValue').innerText = entry.value;
+        document.getElementById('modalSource').innerHTML = `📜 ${entry.source}`;
+        modal.style.display = 'flex';
+    }
+
+    // 关闭模态框
+    function closeModal() {
+        const modal = document.getElementById('principleModal');
+        modal.style.display = 'none';
+    }
+
+    // 年代跳转功能：根据输入年份（支持负数BC）寻找最接近的可见卡片滚动到视野
+    function jumpToYear() {
+        let rawYear = document.getElementById('yearInput').value.trim();
+        if(rawYear === "") return;
+        let targetYear = Number(rawYear);
+        if(isNaN(targetYear)) {
+            alert("请输入有效年份，公元后直接输入数字如1280，公元前输入负数如-1300");
+            return;
+        }
+        // 获取当前显示的卡片 (根据分类筛选后的)
+        const cards = document.querySelectorAll('#timelineContainer .card');
+        if(cards.length === 0) {
+            alert("当前分类下无数据，无法跳转");
+            return;
+        }
+        let closestCard = null;
+        let minDiff = Infinity;
+        cards.forEach(card => {
+            const cardYear = parseInt(card.getAttribute('data-year'));
+            const diff = Math.abs(cardYear - targetYear);
+            if(diff < minDiff) {
+                minDiff = diff;
+                closestCard = card;
+            }
+        });
+        if(closestCard) {
+            closestCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            // 加个闪烁高亮提示
+            closestCard.style.transition = '0.2s';
+            closestCard.style.boxShadow = '0 0 0 3px #d9a066, 0 8px 20px rgba(0,0,0,0.2)';
+            setTimeout(() => {
+                if(closestCard) closestCard.style.boxShadow = '';
+            }, 1200);
+        } else {
+            alert("未找到相近年代条目");
+        }
+    }
+
+    // 筛选功能 + 重新渲染
+    function setCategory(cat) {
+        currentCategory = cat;
+        renderTimeline();
+        // 更新按钮 active 样式
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            const btnCat = btn.getAttribute('data-cat');
+            if(btnCat === cat) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+    }
+
+    // 绑定事件 & 初始化
+    document.addEventListener('DOMContentLoaded', () => {
+        renderTimeline();
+
+        // 分类监听
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const cat = btn.getAttribute('data-cat');
+                setCategory(cat);
+            });
+        });
+
+        // 年代跳转监听
+        const jumpBtn = document.getElementById('jumpBtn');
+        jumpBtn.addEventListener('click', jumpToYear);
+        const yearInput = document.getElementById('yearInput');
+        yearInput.addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') jumpToYear();
+        });
+
+        // 模态关闭
+        const modal = document.getElementById('principleModal');
+        const closeSpan = document.querySelector('.close-modal');
+        closeSpan.addEventListener('click', closeModal);
+        window.addEventListener('click', (e) => {
+            if(e.target === modal) closeModal();
+        });
+    });
+</script>
+</body>
+</html>
